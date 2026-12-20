@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GateCraft (Lite) — Interactive fixed-grid digital logic circuit simulator built with pure HTML5, CSS3, SVG, and Vanilla JavaScript." />
+  <title>GateCraft (Lite) — Digital Logic Circuit Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Workbench Toolbar -->
+    <header class="toolbar" role="banner">
+      <div class="toolbar-group toolbar-brand">
+        <button id="btn-toggle-left" class="icon-btn panel-toggle" type="button" aria-label="Toggle component library" title="Toggle Component Library">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <rect x="2" y="3" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="7" y1="3" x2="7" y2="17" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </button>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24">
+            <path d="M2 9h6M2 19h6M19 14h7" stroke="#52627a" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8 6h5a8 8 0 0 1 0 16H8Z" fill="#0f1b2d" stroke="#00e5ff" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="24" cy="14" r="2.2" fill="#00e5ff"/>
+            <circle cx="3.5" cy="9" r="1.7" fill="#52627a"/>
+            <circle cx="3.5" cy="19" r="1.7" fill="#00e5ff"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">GateCraft</span>
+          <span class="brand-tag">LITE</span>
+        </div>
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <span id="project-preset-label" class="project-label" title="Current circuit preset or workspace">Half Adder</span>
+      </div>
+
+      <!-- Simulation Controls -->
+      <div class="toolbar-group toolbar-sim" role="group" aria-label="Simulation controls">
+        <button id="btn-play" class="btn btn-sim btn-play" type="button" aria-label="Play simulation" title="Play Simulation (Space)">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M4 2.5l9 5.5-9 5.5z" fill="currentColor"/>
+          </svg>
+          <span>Play</span>
+        </button>
+        <button id="btn-pause" class="btn btn-sim btn-pause" type="button" aria-label="Pause simulation" title="Pause Simulation (Space)" disabled>
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <rect x="3.5" y="2.5" width="3.2" height="11" rx="0.6" fill="currentColor"/>
+            <rect x="9.3" y="2.5" width="3.2" height="11" rx="0.6" fill="currentColor"/>
+          </svg>
+          <span>Pause</span>
+        </button>
+        <button id="btn-step" class="btn btn-sim" type="button" aria-label="Single step simulation" title="Single Step (S)">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M2.5 2.5l7 5.5-7 5.5z" fill="currentColor"/>
+            <rect x="11" y="2.5" width="2.5" height="11" rx="0.5" fill="currentColor"/>
+          </svg>
+          <span>Step</span>
+        </button>
+        <button id="btn-reset" class="btn btn-sim" type="button" aria-label="Reset simulation" title="Reset Simulation (R)">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M13 8a5 5 0 1 1-1.5-3.6L13 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13 2.5V6h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+
+        <span class="toolbar-divider" aria-hidden="true"></span>
+
+        <label class="speed-control" for="speed-slider" title="Simulation tick rate (1–30 ticks/second)">
+          <span class="control-caption">HZ</span>
+          <input id="speed-slider" type="range" min="1" max="30" value="4" step="1" aria-label="Tick speed in ticks per second" />
+          <span id="speed-value" class="mono-readout">4/s</span>
+        </label>
+
+        <div class="tick-readout" title="Committed double-buffered simulation ticks">
+          <span class="control-caption">TICK</span>
+          <span id="tick-counter" class="mono-readout tick-num">0</span>
+        </div>
+      </div>
+
+      <!-- History & File Actions -->
+      <div class="toolbar-group toolbar-actions">
+        <div class="btn-cluster" role="group" aria-label="History controls">
+          <button id="btn-undo" class="icon-btn" type="button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M5.5 3.5L2 7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2.5 7h7a4 4 0 0 1 0 8H8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button id="btn-redo" class="icon-btn" type="button" aria-label="Redo" title="Redo (Ctrl+Y)" disabled>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M10.5 3.5L14 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13.5 7h-7a4 4 0 0 0 0 8H8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <input id="import-file-input" type="file" accept=".json,application/json" hidden />
+        <button id="btn-import" class="btn" type="button" title="Import circuit from JSON file">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M8 10V2.5M4.8 5.7L8 2.5l3.2 3.2M2.5 11v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Import</span>
+        </button>
+        <button id="btn-export" class="btn" type="button" title="Export circuit as downloadable JSON">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M8 2.5V10M4.8 6.8L8 10l3.2-3.2M2.5 11v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Export</span>
+        </button>
+        <button id="btn-clear" class="btn btn-danger-outline" type="button" title="Clear workspace">
+          <span>Clear</span>
+        </button>
+        <button id="btn-toggle-right" class="icon-btn panel-toggle" type="button" aria-label="Toggle inspector panel" title="Toggle Inspector Panel">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <rect x="2" y="3" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="13" y1="3" x2="13" y2="17" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workbench -->
+    <div class="workbench-main">
+      <!-- Left Sidebar: Component Library & Presets -->
+      <aside id="left-sidebar" class="sidebar sidebar-left" aria-label="Component Library">
+        <div class="sidebar-header">
+          <span class="sidebar-title">COMPONENTS</span>
+          <span class="sidebar-hint">Click or Drag</span>
+        </div>
+
+        <div class="sidebar-scroll">
+          <section class="library-section">
+            <h2 class="section-heading">Inputs</h2>
+            <div class="palette-grid" id="palette-inputs"></div>
+          </section>
+
+          <section class="library-section">
+            <h2 class="section-heading">Logic Gates</h2>
+            <div class="palette-grid" id="palette-gates"></div>
+          </section>
+
+          <section class="library-section">
+            <h2 class="section-heading">Outputs</h2>
+            <div class="palette-grid" id="palette-outputs"></div>
+          </section>
+
+          <section class="library-section preset-section">
+            <h2 class="section-heading">Preset Circuits</h2>
+            <div class="preset-list">
+              <button class="preset-btn" type="button" data-preset="half-adder">
+                <span class="preset-name">Half Adder</span>
+                <span class="preset-meta">XOR · AND · Truth Table</span>
+              </button>
+              <button class="preset-btn" type="button" data-preset="full-adder">
+                <span class="preset-name">Full Adder</span>
+                <span class="preset-meta">A · B · Cin → Sum · Cout</span>
+              </button>
+              <button class="preset-btn" type="button" data-preset="sr-latch">
+                <span class="preset-name">SR Latch</span>
+                <span class="preset-meta">Cross-Coupled NOR</span>
+              </button>
+              <button class="preset-btn" type="button" data-preset="ring-oscillator">
+                <span class="preset-name">Ring Oscillator</span>
+                <span class="preset-meta">3× NOT Feedback Loop</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="library-section shortcuts-mini">
+            <h2 class="section-heading">Quick Guide</h2>
+            <ul class="guide-list">
+              <li><kbd>Click Pin</kbd> Output → Input to wire</li>
+              <li><kbd>Click Wire</kbd> Delete individual wire</li>
+              <li><kbd>Esc</kbd> Cancel wire / deselect</li>
+              <li><kbd>Del</kbd> Remove selected item</li>
+              <li><kbd>Drag Grid</kbd> Pan workspace</li>
+            </ul>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Center Workspace Canvas -->
+      <main id="canvas-area" class="canvas-area" aria-label="Circuit workspace">
+        <!-- Contextual Placement / Wiring Banner -->
+        <div id="mode-banner" class="mode-banner hidden" role="status" aria-live="polite">
+          <span id="mode-banner-text"></span>
+          <button id="mode-banner-cancel" type="button" class="link-btn">Esc to cancel</button>
+        </div>
+
+        <!-- Invalid SR Latch Warning Banner -->
+        <div id="sr-warning-banner" class="warning-banner hidden" role="alert">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M8 1.5l7 12.5H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M8 6v3.5M8 11.7v.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span id="sr-warning-text">Invalid SR Latch State (S = 1, R = 1): Both Q and Q&#772; are forced LOW (0), breaking complementary Q &#8800; Q&#772;. Dropping both to 0 simultaneously causes metastable oscillation.</span>
+        </div>
+
+        <!-- Scrollable / Pannable SVG Viewport -->
+        <div id="viewport" class="viewport" tabindex="0" aria-label="Interactive circuit grid">
+          <svg id="workspace-svg" xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
+            <defs>
+              <pattern id="grid-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="0" cy="0" r="1.05" fill="#26354d" />
+              </pattern>
+              <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#grid-dots)" />
+                <circle cx="0" cy="0" r="1.55" fill="#324666" />
+              </pattern>
+              <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.6" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <filter id="glow-led" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Fixed Engineering Grid -->
+            <rect id="grid-bg" x="0" y="0" width="2400" height="1600" fill="#0b111a" />
+            <rect id="grid-pattern-rect" x="0" y="0" width="2400" height="1600" fill="url(#grid-major)" />
+            <rect id="grid-border" x="1" y="1" width="2398" height="1598" fill="none" stroke="#1f2e45" stroke-width="2" />
+
+            <!-- Wires & Preview Layers -->
+            <g id="wires-layer"></g>
+            <g id="preview-wire-layer"></g>
+
+            <!-- Components Layer -->
+            <g id="components-layer"></g>
+          </svg>
+        </div>
+
+        <!-- Floating Canvas Controls -->
+        <div class="canvas-hud">
+          <div class="zoom-controls" role="group" aria-label="Zoom controls">
+            <button id="btn-zoom-out" class="icon-btn" type="button" aria-label="Zoom out" title="Zoom Out (-)">−</button>
+            <span id="zoom-readout" class="mono-readout zoom-readout">100%</span>
+            <button id="btn-zoom-in" class="icon-btn" type="button" aria-label="Zoom in" title="Zoom In (+)">+</button>
+            <span class="hud-divider" aria-hidden="true"></span>
+            <button id="btn-zoom-reset" class="icon-btn text-icon-btn" type="button" aria-label="Reset view" title="Reset View (0)">Fit</button>
+          </div>
+          <div class="coord-readout mono-readout" id="coord-readout" title="Snapped grid cursor position">X: 0  Y: 0</div>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Inspector, Truth Table & Statistics -->
+      <aside id="right-sidebar" class="sidebar sidebar-right" aria-label="Component Inspector">
+        <div class="sidebar-header">
+          <span class="sidebar-title">INSPECTOR</span>
+          <span id="sim-badge" class="status-pill status-paused">PAUSED</span>
+        </div>
+
+        <div class="sidebar-scroll">
+          <!-- Selected Component or Wire Details -->
+          <section class="inspector-section" id="inspector-content">
+            <div class="empty-inspector">
+              <p>Select a component or wire on the grid to inspect its properties, live pin signals, and state.</p>
+            </div>
+          </section>
+
+          <!-- Context Truth Table / SR Latch Reference -->
+          <section id="reference-panel" class="inspector-section hidden"></section>
+
+          <!-- Circuit Statistics -->
+          <section class="inspector-section stats-section">
+            <h2 class="section-heading">Circuit Statistics</h2>
+            <dl class="stats-grid">
+              <div class="stat-cell">
+                <dt>Components</dt>
+                <dd id="stat-components" class="mono-readout">0</dd>
+              </div>
+              <div class="stat-cell">
+                <dt>Wires</dt>
+                <dd id="stat-wires" class="mono-readout">0</dd>
+              </div>
+              <div class="stat-cell">
+                <dt>Active HIGH</dt>
+                <dd id="stat-high" class="mono-readout stat-cyan">0</dd>
+              </div>
+              <div class="stat-cell">
+                <dt>Feedback Loops</dt>
+                <dd id="stat-loops" class="mono-readout">0</dd>
+              </div>
+              <div class="stat-cell">
+                <dt>Ticks</dt>
+                <dd id="stat-ticks" class="mono-readout">0</dd>
+              </div>
+              <div class="stat-cell">
+                <dt>History</dt>
+                <dd id="stat-history" class="mono-readout">0 / 0</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Expandable Timing Diagram Panel -->
+    <section id="timing-panel" class="timing-panel" aria-label="Digital timing diagram">
+      <div class="timing-header" id="timing-header">
+        <div class="timing-header-left">
+          <button id="btn-toggle-timing" class="icon-btn timing-toggle" type="button" aria-expanded="true" aria-controls="timing-body" title="Collapse or expand timing diagram">
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+              <path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="sidebar-title">TIMING DIAGRAM</span>
+          <span class="timing-meta">Double-Buffered Signal Capture</span>
+        </div>
+        <div class="timing-header-right">
+          <span class="legend-item"><span class="legend-dot legend-high"></span>HIGH (1)</span>
+          <span class="legend-item"><span class="legend-dot legend-low"></span>LOW (0)</span>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <span id="bottom-sim-status" class="bottom-status status-text-paused">● PAUSED</span>
+          <span class="timing-meta mono-readout" id="timing-window-label">0 samples</span>
+        </div>
+      </div>
+      <div id="timing-body" class="timing-body">
+        <div id="timing-empty" class="timing-empty">Step or play the simulation to record live digital waveforms.</div>
+        <div id="timing-scroll" class="timing-scroll hidden">
+          <div id="timing-labels" class="timing-labels"></div>
+          <div id="timing-waves" class="timing-waves">
+            <svg id="timing-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Clear Board Confirmation Modal -->
+  <div id="clear-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+    <div class="modal-card">
+      <h2 id="clear-modal-title" class="modal-title">Clear Workspace?</h2>
+      <p class="modal-desc">This removes every component and wire currently on the grid. You can undo this action immediately with <kbd>Ctrl+Z</kbd>.</p>
+      <div class="modal-actions">
+        <button id="btn-clear-cancel" class="btn" type="button">Cancel</button>
+        <button id="btn-clear-confirm" class="btn btn-danger" type="button">Clear Board</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
